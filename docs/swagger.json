@@ -260,7 +260,7 @@
         "tags": [
           "Contacts"
         ],
-        "summary": "Get all contacts",
+        "summary": "Get contact by ID",
         "operationId": "getContacts",
         "description": "Retrieve the authenticated user's contacts with pagination, sorting and filtering.",
         "security": [
