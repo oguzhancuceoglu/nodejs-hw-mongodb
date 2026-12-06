@@ -1,0 +1,100 @@
+components:
+  schemas:
+    Contact:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 65f1a2b3c4d5e6f7a8b9c0d1
+        name:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: John Doe
+        phoneNumber:
+          type: string
+          minLength: 3
+          maxLength: 20
+          example: '+123456789'
+        email:
+          type: string
+          format: email
+          example: john@example.com
+        isFavourite:
+          type: boolean
+          example: true
+        contactType:
+          type: string
+          enum:
+            - work
+            - home
+            - personal
+        photo:
+          type: string
+          format: uri
+        userId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateContact:
+      type: object
+      required:
+        - name
+        - phoneNumber
+        - contactType
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 20
+        phoneNumber:
+          type: string
+          minLength: 3
+          maxLength: 20
+        email:
+          type: string
+          format: email
+        isFavourite:
+          type: boolean
+          default: false
+        contactType:
+          type: string
+          enum:
+            - work
+            - home
+            - personal
+        photo:
+          type: string
+          format: binary
+
+    UpdateContact:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 20
+        phoneNumber:
+          type: string
+          minLength: 3
+          maxLength: 20
+        email:
+          type: string
+          format: email
+        isFavourite:
+          type: boolean
+        contactType:
+          type: string
+          enum:
+            - work
+            - home
+            - personal
+        photo:
+          type: string
+          format: binary

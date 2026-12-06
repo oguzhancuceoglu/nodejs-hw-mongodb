@@ -1,3 +1,4 @@
+
 import {
   getAllContacts,
   getContactById,
@@ -8,20 +9,33 @@ import {
 import { parsePaginationParams } from '../utils/parsePaginationParams.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
 import { parseFilterParams } from '../utils/parseFilterParams.js';
+import { saveFileToCloudinary } from '../utils/cloudinary.js';
+import { unlink } from 'node:fs/promises';
 import createHttpError from 'http-errors';
+
+const uploadPhoto = async (file) => {
+  if (!file) return undefined;
+
+  try {
+    return await saveFileToCloudinary(file);
+  } finally {
+    await unlink(file.path).catch(() => {});
+  }
+};
 
 export const getContactsController = async (req, res) => {
   const { page, perPage } = parsePaginationParams(req.query);
   const { sortBy, sortOrder } = parseSortParams(req.query);
   const filter = parseFilterParams(req.query);
   const userId = req.user._id;
+
   const contacts = await getAllContacts({
     page,
     perPage,
     sortBy,
     sortOrder,
     filter,
-    userId, 
+    userId,
   });
 
   res.status(200).json({
@@ -31,10 +45,11 @@ export const getContactsController = async (req, res) => {
   });
 };
 
-export const getContactByIdController = async (req, res, next) => {
+export const getContactByIdController = async (req, res) => {
   const { contactId } = req.params;
   const userId = req.user._id;
-  const contact = await getContactById(contactId, userId); 
+
+  const contact = await getContactById(contactId, userId);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');
@@ -49,22 +64,34 @@ export const getContactByIdController = async (req, res, next) => {
 
 export const createContactController = async (req, res) => {
   const userId = req.user._id;
+  const photo = await uploadPhoto(req.file);
+
   const contact = await createContact({
     ...req.body,
-    userId, 
+    ...(photo && { photo }),
+    userId,
   });
 
   res.status(201).json({
     status: 201,
-    message: `Successfully created a contact!`,
+    message: 'Successfully created a contact!',
     data: contact,
   });
 };
 
-export const patchContactController = async (req, res, next) => {
+export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
   const userId = req.user._id;
-  const result = await updateContact(contactId, userId, req.body); 
+  const photo = await uploadPhoto(req.file);
+
+  const result = await updateContact(
+    contactId,
+    userId,
+    {
+      ...req.body,
+      ...(photo && { photo }),
+    },
+  );
 
   if (!result) {
     throw createHttpError(404, 'Contact not found');
@@ -72,14 +99,15 @@ export const patchContactController = async (req, res, next) => {
 
   res.status(200).json({
     status: 200,
-    message: `Successfully patched a contact!`,
+    message: 'Successfully patched a contact!',
     data: result.contact,
   });
 };
 
-export const deleteContactController = async (req, res, next) => {
+export const deleteContactController = async (req, res) => {
   const { contactId } = req.params;
   const userId = req.user._id;
+
   const contact = await deleteContact(contactId, userId);
 
   if (!contact) {
