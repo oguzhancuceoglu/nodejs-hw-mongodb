@@ -1,0 +1,88 @@
+tags:
+  - Contacts
+summary: Get all contacts
+operationId: getContacts
+description: Retrieve the authenticated user's contacts with pagination, sorting and filtering.
+security:
+  - bearerAuth: []
+
+parameters:
+  - in: query
+    name: page
+    schema:
+      type: integer
+      default: 1
+      minimum: 1
+    description: Page number.
+
+  - in: query
+    name: perPage
+    schema:
+      type: integer
+      default: 10
+      minimum: 1
+    description: Number of contacts per page.
+
+  - in: query
+    name: sortBy
+    schema:
+      type: string
+      enum:
+        - _id
+        - name
+        - phoneNumber
+        - email
+        - isFavourite
+        - contactType
+        - createdAt
+        - updatedAt
+      default: name
+    description: Field used to sort contacts.
+
+  - in: query
+    name: sortOrder
+    schema:
+      type: string
+      enum:
+        - asc
+        - desc
+      default: asc
+    description: Sorting direction.
+
+  - in: query
+    name: type
+    schema:
+      type: string
+      enum:
+        - work
+        - home
+        - personal
+    description: Filter contacts by type.
+
+  - in: query
+    name: isFavourite
+    schema:
+      type: boolean
+    description: Filter contacts by favourite status.
+
+responses:
+  '200':
+    description: Successfully found contacts.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            status:
+              type: integer
+              example: 200
+            message:
+              type: string
+              example: Successfully found contacts!
+            data:
+              type: array
+              items:
+                $ref: ../../../components/contact.yaml#/components/schemas/Contact
+
+  '401':
+    description: Unauthorized. Authentication token is missing or invalid.

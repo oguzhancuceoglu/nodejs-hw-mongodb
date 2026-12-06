@@ -1,0 +1,41 @@
+tags:
+  - Contacts
+summary: Create a new contact
+operationId: createContact
+description: Create a new contact for the authenticated user.
+security:
+  - bearerAuth: []
+
+requestBody:
+  required: true
+  content:
+    multipart/form-data:
+      schema:
+        $ref: ../../components/contact.yaml#/components/schemas/CreateContact
+
+responses:
+  '201':
+    description: Successfully created a contact.
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            status:
+              type: integer
+              example: 201
+            message:
+              type: string
+              example: Successfully created a contact!
+            data:
+              data:
+  $ref: ../../components/contact.yaml#/components/schemas/Contact
+
+  '400':
+    description: Invalid contact data.
+
+  '401':
+    description: Unauthorized. Authentication token is missing or invalid.
+
+  '500':
+    description: Internal server error.
